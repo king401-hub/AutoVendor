@@ -11,13 +11,23 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
 from django.core.management.utils import get_random_secret_key
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# The manage.py command being run, if any.
+COMMAND = sys.argv[1] if len(sys.argv) > 1 else ''
+
+# "neon env pull" writes the database addresses here on a developer's PC. The host sets real
+# environment variables instead, which win. Tests are left on a throwaway SQLite database.
+if COMMAND != 'test':
+    load_dotenv(BASE_DIR / '.env.local')
 
 
 # Quick-start development settings - unsuitable for production
@@ -177,10 +187,16 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 AUTH_USER_MODEL = 'base.CustomUser'
 LOGIN_URL = '/login/'
 
-# Render's disk is wiped on every restart. Set DATABASE_URL to a Postgres database so that accounts,
-# searches and deals are kept; without it the site uses SQLite as before.
-if os.environ.get('DATABASE_URL'):
-    DATABASES['default'] = dj_database_url.config(conn_max_age=600, conn_health_checks=True)
+# Render's disk is wiped on every restart, so set DATABASE_URL to keep accounts, cars and deals;
+# without it the site uses SQLite. On Neon that is the pooled address. Migrations need a session of
+# their own, so they use DATABASE_URL_UNPOOLED when it is set.
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if COMMAND == 'migrate':
+    DATABASE_URL = os.environ.get('DATABASE_URL_UNPOOLED') or DATABASE_URL
+if DATABASE_URL:
+    DATABASES['default'] = dj_database_url.parse(DATABASE_URL, conn_max_age=600, conn_health_checks=True)
+    # Neon's pooler shares connections per transaction, which server-side cursors cannot survive.
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 # For Django REST Framework
 CSRF_TRUSTED_ORIGINS = [

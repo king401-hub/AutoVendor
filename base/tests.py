@@ -53,6 +53,10 @@ class CarListTests(TestCase):
         self.assertEqual(StoredImage.objects.get().name, car.image.name)
         self.assertContains(self.client.get("/car_list/"), "250,000,000")
         self.assertContains(self.client.get(f"/car_list/{car.pk}/"), "08000000000")
+        # Sign-up stores the email as the username, so it must not appear on the public page.
+        self.client.logout()
+        self.assertNotContains(self.client.get(f"/car_list/{car.pk}/"), self.user.username)
+        self.client.force_login(self.user)
         photo = self.client.get(car.image.url)
         self.assertEqual(photo["Content-Type"], "image/jpeg")
         self.assertEqual(Image.open(io.BytesIO(photo.content)).size, (1600, 800))

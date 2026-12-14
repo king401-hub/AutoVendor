@@ -217,3 +217,9 @@ __marimo__/
 # Generated on first start
 .secret_key*
 staticfiles/
+
+# Database password and other secrets from "neon deploy"
+.env.*
+!.env.example
+.neon
+node_modules/

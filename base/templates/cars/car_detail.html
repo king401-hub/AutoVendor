@@ -17,7 +17,6 @@
         <p class="price">₦{{ car.price|floatformat:"0g" }}</p>
         <p><strong>Year:</strong> {{ car.year }}</p>
         {% if car.contact_phone %}<p><strong>Seller's phone:</strong> <a href="tel:{{ car.contact_phone }}">{{ car.contact_phone }}</a></p>{% endif %}
-        {% if car.seller %}<p><strong>Posted by:</strong> {{ car.seller.username }}</p>{% endif %}
         <p>{{ car.description|linebreaksbr }}</p>
         {% if user.is_authenticated and car.seller_id == user.pk %}
                 <p class="actions">
