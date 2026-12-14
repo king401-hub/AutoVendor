@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ car.brand }} {{ car.name }} - AutoVendor</title>
+    <link rel="stylesheet" href="{% static 'css/gallery.css' %}">
+</head>
+<body>
+    <header class="header">
+        <h1>{{ car.brand }} {{ car.name }}</h1>
+        <a href="{% url 'car_list' %}" class="btn reset">⬅ Back to Gallery</a>
+    </header>
+    <main class="detail">
+        <img src="{{ car.image.url }}" alt="{{ car.brand }} {{ car.name }}">
+        <p class="price">₦{{ car.price|floatformat:"0g" }}</p>
+        <p><strong>Year:</strong> {{ car.year }}</p>
+        {% if car.contact_phone %}<p><strong>Seller's phone:</strong> <a href="tel:{{ car.contact_phone }}">{{ car.contact_phone }}</a></p>{% endif %}
+        {% if car.seller %}<p><strong>Posted by:</strong> {{ car.seller.username }}</p>{% endif %}
+        <p>{{ car.description|linebreaksbr }}</p>
+    </main>
+</body>
+</html>

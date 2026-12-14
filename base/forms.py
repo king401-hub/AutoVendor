@@ -43,4 +43,23 @@ class AppearanceSettingsForm(forms.ModelForm):
 class CarForm(forms.ModelForm):
     class Meta:
         model = Car
-        fields = ['name', 'brand', 'year', 'price', 'description', 'image']
+        fields = ['name', 'brand', 'year', 'price', 'contact_phone', 'description', 'image']
+        labels = {'name': 'Model', 'price': 'Price (₦)', 'contact_phone': 'Phone number', 'image': 'Photo'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['contact_phone'].required = True
+        self.fields['year'].widget.attrs.update({'min': 1950, 'max': 2030})
+        self.fields['price'].widget.attrs.update({'min': 1})
+
+    def clean_price(self):
+        price = self.cleaned_data['price']
+        if price <= 0:
+            raise forms.ValidationError('Enter a price above zero.')
+        return price
+
+    def clean_image(self):
+        image = self.cleaned_data['image']
+        if image.size > 8 * 1024 * 1024:
+            raise forms.ValidationError('Choose a photo smaller than 8 MB.')
+        return image

@@ -1,7 +1,13 @@
+import io
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+from PIL import Image
+
+from .models import Car, StoredImage
 
 
 class PublicFilesTests(TestCase):
@@ -19,3 +25,52 @@ class PublicFilesTests(TestCase):
             self.assertEqual(self.client.get(path).status_code, 200, path)
         image = next(Path(settings.MEDIA_ROOT, "profile_pics").glob("*.jpg"))
         self.assertEqual(self.client.get(f"/profile_pics/{image.name}").status_code, 200)
+
+
+class CarListTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="seller", password="a-long-test-password")
+
+    def photo(self, size=(2400, 1200)):
+        data = io.BytesIO()
+        Image.new("RGB", size, "red").save(data, "JPEG")
+        return SimpleUploadedFile("camry.jpg", data.getvalue(), content_type="image/jpeg")
+
+    def post(self, **changes):
+        fields = {"name": "Camry", "brand": "Toyota", "year": 2015, "price": 250000000,
+                  "contact_phone": "08000000000", "description": "Clean", "image": self.photo()}
+        return self.client.post("/car_list/upload/", {**fields, **changes})
+
+    def test_only_signed_in_people_can_post(self):
+        self.assertEqual(self.post().status_code, 302)
+        self.assertFalse(Car.objects.exists())
+
+    def test_a_posted_car_is_listed_and_its_photo_is_kept_in_the_database(self):
+        self.client.force_login(self.user)
+        self.assertRedirects(self.post(), "/car_list/")
+        car = Car.objects.get()
+        self.assertEqual(car.seller, self.user)
+        self.assertEqual(StoredImage.objects.get().name, car.image.name)
+        self.assertContains(self.client.get("/car_list/"), "250,000,000")
+        self.assertContains(self.client.get(f"/car_list/{car.pk}/"), "08000000000")
+        photo = self.client.get(car.image.url)
+        self.assertEqual(photo["Content-Type"], "image/jpeg")
+        self.assertEqual(Image.open(io.BytesIO(photo.content)).size, (1600, 800))
+
+    def test_two_photos_with_one_name_are_both_kept(self):
+        self.client.force_login(self.user)
+        self.post()
+        self.post()
+        self.assertEqual(StoredImage.objects.count(), 2)
+
+    def test_a_file_that_is_not_a_picture_is_refused(self):
+        self.client.force_login(self.user)
+        response = self.post(image=SimpleUploadedFile("x.jpg", b"<script>", content_type="image/jpeg"))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Car.objects.exists())
+
+    def test_bad_search_values_do_not_break_the_page(self):
+        self.assertEqual(self.client.get("/car_list/?year=abc&min_price=x&max_price=1e9").status_code, 200)
+
+    def test_sell_page_links_to_the_form(self):
+        self.assertContains(self.client.get("/sell_car/"), "/car_list/upload/")

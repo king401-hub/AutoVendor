@@ -1,14 +1,24 @@
-{% extends 'base.html' %}
 {% load static %}
-
-{% block content %}
-<div class="upload-form">
-    <h1>Upload a New Car</h1>
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn">Upload</button>
-    </form>
-    <a href="{% url 'car_list' %}" class="btn">⬅ Back to Gallery</a>
-</div>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Post your car - AutoVendor</title>
+    <link rel="stylesheet" href="{% static 'css/gallery.css' %}">
+</head>
+<body>
+    <header class="header">
+        <h1>Post your car</h1>
+        <a href="{% url 'car_list' %}" class="btn reset">⬅ Back to Gallery</a>
+    </header>
+    <main class="detail">
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <p class="note">Your phone number is shown to anyone who views the car.</p>
+            <button type="submit" class="btn">Post car</button>
+        </form>
+    </main>
+</body>
+</html>

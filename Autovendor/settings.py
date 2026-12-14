@@ -152,6 +152,11 @@ WHITENOISE_USE_FINDERS = True
 # Uploads are saved in cars/ and profile_pics/ beside the code. Only images in those two folders
 # are served (see urls.py).
 MEDIA_URL = '/'
+STORAGES = {
+    # New uploads go into the database, which survives restarts; see base/storage.py.
+    'default': {'BACKEND': 'base.storage.DatabaseStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 MEDIA_ROOT = BASE_DIR
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -175,7 +180,7 @@ LOGIN_URL = '/login/'
 # Render's disk is wiped on every restart. Set DATABASE_URL to a Postgres database so that accounts,
 # searches and deals are kept; without it the site uses SQLite as before.
 if os.environ.get('DATABASE_URL'):
-    DATABASES['default'] = dj_database_url.config(conn_max_age=600)
+    DATABASES['default'] = dj_database_url.config(conn_max_age=600, conn_health_checks=True)
 
 # For Django REST Framework
 CSRF_TRUSTED_ORIGINS = [

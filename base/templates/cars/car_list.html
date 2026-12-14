@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AutoVendor - Car Gallery</title>
     <link rel="stylesheet" href="{% static 'css/gallery.css' %}">
 </head>
@@ -32,7 +33,7 @@
             <img src="{{ car.image.url }}" alt="{{ car.name }}">
             <div class="car-info">
                 <h2>{{ car.brand }} {{ car.name }}</h2>
-                <p class="price">₦{{ car.price }}</p>
+                <p class="price">₦{{ car.price|floatformat:"0g" }}</p>
                 <a href="{% url 'car_detail' car.pk %}" class="btn">View Details</a>
             </div>
         </div>

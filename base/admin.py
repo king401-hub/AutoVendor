@@ -6,6 +6,7 @@ from .models import *
 
 
 admin.site.register(CustomUser)
+admin.site.register(Car)
 
 from django.contrib import admin
 

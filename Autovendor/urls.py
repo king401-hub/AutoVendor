@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.urls import path, re_path, include
 from django.conf import settings
-from django.views.static import serve
+from base.storage import serve_upload
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -16,7 +16,6 @@ urlpatterns = [
 urlpatterns += [
     re_path(
         r'^(?P<path>(?:cars|profile_pics)/[^\\]+\.(?i:jpe?g|png|gif|webp|bmp|avif))$',
-        serve,
-        {'document_root': settings.MEDIA_ROOT},
+        serve_upload,
     ),
 ]

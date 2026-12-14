@@ -39,9 +39,12 @@ class Car(models.Model):
     name = models.CharField(max_length=200)
     brand = models.CharField(max_length=100)
     year = models.IntegerField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(max_digits=14, decimal_places=2)  # naira: many cars pass 100 million
     description = models.TextField()
     image = models.ImageField(upload_to="cars/")
+    contact_phone = models.CharField(max_length=20, blank=True)
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                               on_delete=models.SET_NULL, related_name="listed_cars")
 
     def __str__(self):
         return f"{self.brand} {self.name} ({self.year})"
@@ -130,3 +133,12 @@ class AppearanceSettings(models.Model):
     def __str__(self):
         return f"{self.user.username} - Appearance Settings"
 
+
+class StoredImage(models.Model):
+    """An uploaded picture; see storage.py."""
+    name = models.CharField(max_length=255, unique=True)
+    content_type = models.CharField(max_length=100)
+    data = models.BinaryField()
+
+    def __str__(self):
+        return self.name

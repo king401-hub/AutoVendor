@@ -30,3 +30,21 @@
 .filter-section .reset:hover {
     background: #666;
 }
+
+body { margin: 0; background: #0b0b0d; color: #eef1f6; font-family: 'Lato', system-ui, sans-serif; }
+a { color: #ffa04d; }
+.header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 18px 20px; }
+.header h1 { margin: 0; font-size: 1.5rem; }
+.btn { display: inline-block; padding: 10px 16px; border: 0; border-radius: 8px; background: #ff7a1a; color: #120800; font-weight: 700; text-decoration: none; cursor: pointer; }
+.filter-section .reset, .header .reset { background: #444; color: #fff; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding: 0 20px 40px; }
+.car-card { background: #16171c; border-radius: 14px; overflow: hidden; }
+.car-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.car-info { padding: 14px; }
+.car-info h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.price { color: #ffa04d; font-size: 1.3rem; font-weight: 700; }
+.detail { max-width: 720px; margin: 0 auto; padding: 0 20px 40px; }
+.detail img { max-width: 100%; border-radius: 14px; }
+.upload-form label { display: block; margin-bottom: 4px; }
+.upload-form input, .upload-form textarea { box-sizing: border-box; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #343843; background: #1b1d23; color: #fff; }
+.note { color: #8d929c; font-size: .9rem; }

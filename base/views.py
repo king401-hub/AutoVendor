@@ -388,10 +388,15 @@ def car_detail(request, pk):
     car = get_object_or_404(Car, pk=pk)
     return render(request, 'cars/car_detail.html', {'car': car})
 
+from django.contrib.auth.decorators import login_required
+
+
+@login_required
 def car_upload(request):
     if request.method == "POST":
         form = CarForm(request.POST, request.FILES)
         if form.is_valid():
+            form.instance.seller = request.user
             form.save()
             return redirect('car_list')
     else:
@@ -419,14 +424,17 @@ def car_list(request):
     if brand:
         cars = cars.filter(brand__icontains=brand)
 
-    if year:
+    # Anything that is not a number is ignored rather than crashing the page.
+    if year and year.isdecimal():
         cars = cars.filter(year=year)
 
-    if min_price:
+    if min_price and min_price.isdecimal():
         cars = cars.filter(price__gte=min_price)
 
-    if max_price:
+    if max_price and max_price.isdecimal():
         cars = cars.filter(price__lte=max_price)
+
+    cars = cars.order_by('-pk')
 
     return render(request, 'cars/car_list.html', {
         'cars': cars,
@@ -437,7 +445,7 @@ def car_list(request):
         'max_price': max_price,
     })
 
-    from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib import messages
