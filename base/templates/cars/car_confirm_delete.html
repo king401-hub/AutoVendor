@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Remove your car - AutoVendor</title>
+    <link rel="stylesheet" href="{% static 'css/gallery.css' %}">
+</head>
+<body>
+    <header class="header">
+        <h1>Remove this car?</h1>
+    </header>
+    <main class="detail">
+        <p>{{ car.brand }} {{ car.name }} ({{ car.year }}), ₦{{ car.price|floatformat:"0g" }}, and its photo will be deleted. This cannot be undone.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn danger">Remove car</button>
+            <a href="{% url 'car_detail' car.pk %}" class="btn reset">Keep it</a>
+        </form>
+    </main>
+</body>
+</html>

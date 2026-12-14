@@ -19,6 +19,12 @@
         {% if car.contact_phone %}<p><strong>Seller's phone:</strong> <a href="tel:{{ car.contact_phone }}">{{ car.contact_phone }}</a></p>{% endif %}
         {% if car.seller %}<p><strong>Posted by:</strong> {{ car.seller.username }}</p>{% endif %}
         <p>{{ car.description|linebreaksbr }}</p>
+        {% if user.is_authenticated and car.seller_id == user.pk %}
+                <p class="actions">
+                    <a href="{% url 'car_edit' car.pk %}" class="btn reset">Edit</a>
+                    <a href="{% url 'car_delete' car.pk %}" class="btn danger">Remove</a>
+                </p>
+                {% endif %}
     </main>
 </body>
 </html>

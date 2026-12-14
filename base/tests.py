@@ -74,3 +74,44 @@ class CarListTests(TestCase):
 
     def test_sell_page_links_to_the_form(self):
         self.assertContains(self.client.get("/sell_car/"), "/car_list/upload/")
+
+    def test_a_seller_can_edit_a_post_and_keep_or_replace_the_photo(self):
+        self.client.force_login(self.user)
+        self.post()
+        car = Car.objects.get()
+        first = car.image.name
+        fields = {"name": "Corolla", "brand": "Toyota", "year": 2016, "price": 9000000,
+                  "contact_phone": "08000000000", "description": "Clean"}
+        self.assertContains(self.client.get(f"/car_list/{car.pk}/edit/"), "Save changes")
+        self.assertRedirects(self.client.post(f"/car_list/{car.pk}/edit/", fields), f"/car_list/{car.pk}/")
+        car.refresh_from_db()
+        self.assertEqual((car.name, car.image.name, car.seller), ("Corolla", first, self.user))
+        self.client.post(f"/car_list/{car.pk}/edit/", {**fields, "image": self.photo()})
+        car.refresh_from_db()
+        self.assertNotEqual(car.image.name, first)
+        self.assertEqual([i.name for i in StoredImage.objects.all()], [car.image.name])
+
+    def test_removing_asks_first_then_deletes_the_car_and_photo(self):
+        self.client.force_login(self.user)
+        self.post()
+        car = Car.objects.get()
+        self.assertContains(self.client.get(f"/car_list/{car.pk}/delete/"), "cannot be undone")
+        self.assertTrue(Car.objects.exists())
+        self.assertRedirects(self.client.post(f"/car_list/{car.pk}/delete/"), "/car_list/")
+        self.assertFalse(Car.objects.exists())
+        self.assertFalse(StoredImage.objects.exists())
+
+    def test_nobody_else_can_edit_or_remove_a_post(self):
+        self.client.force_login(self.user)
+        self.post()
+        car = Car.objects.get()
+        pages = [f"/car_list/{car.pk}/edit/", f"/car_list/{car.pk}/delete/"]
+        self.client.logout()
+        for page in pages:
+            self.assertEqual(self.client.post(page).status_code, 302)  # sent to sign in
+        self.client.force_login(get_user_model().objects.create_user(username="other", password="a-long-test-password"))
+        for page in pages:
+            self.assertEqual(self.client.post(page).status_code, 404)
+        self.assertNotContains(self.client.get("/car_list/"), pages[0])
+        self.assertNotContains(self.client.get(f"/car_list/{car.pk}/"), pages[1])
+        self.assertTrue(Car.objects.exists())

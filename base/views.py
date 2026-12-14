@@ -403,6 +403,36 @@ def car_upload(request):
         form = CarForm()
     return render(request, 'cars/car_upload.html', {'form': form})
 
+def _own_car(request, pk):
+    """The signed-in seller's car. Anyone else gets "not found"."""
+    return get_object_or_404(Car, pk=pk, seller=request.user)
+
+
+@login_required
+def car_edit(request, pk):
+    car = _own_car(request, pk)
+    old_photo = car.image.name  # read before the form puts a new one on the car
+    form = CarForm(request.POST or None, request.FILES or None, instance=car)
+    if request.method == "POST" and form.is_valid():
+        car = form.save()
+        if car.image.name != old_photo:
+            car.image.storage.delete(old_photo)
+        return redirect('car_detail', pk=car.pk)
+    return render(request, 'cars/car_upload.html', {'form': form, 'car': car})
+
+
+@login_required
+def car_delete(request, pk):
+    car = _own_car(request, pk)
+    if request.method == "POST":
+        photo = car.image.name
+        car.delete()
+        car.image.storage.delete(photo)
+        return redirect('car_list')
+    # Opening the link only asks; nothing is removed until the button is pressed.
+    return render(request, 'cars/car_confirm_delete.html', {'car': car})
+
+
 from django.db.models import Q
 
 def car_list(request):

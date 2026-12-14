@@ -48,3 +48,6 @@ a { color: #ffa04d; }
 .upload-form label { display: block; margin-bottom: 4px; }
 .upload-form input, .upload-form textarea { box-sizing: border-box; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #343843; background: #1b1d23; color: #fff; }
 .note { color: #8d929c; font-size: .9rem; }
+.actions { display: flex; gap: 10px; }
+.actions .reset, .detail .reset { background: #444; color: #fff; }
+.btn.danger { background: #c62f2f; color: #fff; }

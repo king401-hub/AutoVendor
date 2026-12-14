@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Post your car - AutoVendor</title>
+    <title>{% if car %}Edit your car{% else %}Post your car{% endif %} - AutoVendor</title>
     <link rel="stylesheet" href="{% static 'css/gallery.css' %}">
 </head>
 <body>
     <header class="header">
-        <h1>Post your car</h1>
+        <h1>{% if car %}Edit your car{% else %}Post your car{% endif %}</h1>
         <a href="{% url 'car_list' %}" class="btn reset">⬅ Back to Gallery</a>
     </header>
     <main class="detail">
@@ -17,7 +17,7 @@
             {% csrf_token %}
             {{ form.as_p }}
             <p class="note">Your phone number is shown to anyone who views the car.</p>
-            <button type="submit" class="btn">Post car</button>
+            <button type="submit" class="btn">{% if car %}Save changes{% else %}Post car{% endif %}</button>
         </form>
     </main>
 </body>

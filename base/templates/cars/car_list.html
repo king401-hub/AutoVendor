@@ -35,6 +35,12 @@
                 <h2>{{ car.brand }} {{ car.name }}</h2>
                 <p class="price">₦{{ car.price|floatformat:"0g" }}</p>
                 <a href="{% url 'car_detail' car.pk %}" class="btn">View Details</a>
+                {% if user.is_authenticated and car.seller_id == user.pk %}
+                <p class="actions">
+                    <a href="{% url 'car_edit' car.pk %}" class="btn reset">Edit</a>
+                    <a href="{% url 'car_delete' car.pk %}" class="btn danger">Remove</a>
+                </p>
+                {% endif %}
             </div>
         </div>
         {% empty %}

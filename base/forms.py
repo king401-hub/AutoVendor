@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import UploadedFile
 from .models import Car
 
 # Get the custom user model
@@ -60,6 +61,7 @@ class CarForm(forms.ModelForm):
 
     def clean_image(self):
         image = self.cleaned_data['image']
-        if image.size > 8 * 1024 * 1024:
+        # An edit that keeps the old photo has no new upload to check.
+        if isinstance(image, UploadedFile) and image.size > 8 * 1024 * 1024:
             raise forms.ValidationError('Choose a photo smaller than 8 MB.')
         return image
