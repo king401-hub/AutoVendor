@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Deal Finder | AutoVendor{% endblock %}
+{% block content %}
+<style>
+  .df { color:#e8edf5; }
+  .df h1,.df h2,.df h3 { color:#fff; }
+  .df .card { color:#1d2735; }
+  .df .card h3 { color:#101828; }
+  .df .muted { color:#9fb0c6; }
+  .df .card .muted { color:#667085; }
+  .df .advert { white-space:pre-wrap; word-break:break-word; }
+</style>
+<div class="container df py-5">
+  <h1 class="mb-1">Deal Finder</h1>
+  <p class="muted mb-4">Save what you are looking for, then add adverts. AutoVendor reads each one, scores it against your searches and flags repeats. It only knows what the advert says, and nothing here is verified.</p>
+
+  {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="status">{{ message }}</div>
+  {% endfor %}
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card shadow-sm mb-4"><div class="card-body">
+        <h2 class="h5 text-dark">Add adverts</h2>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}<input type="hidden" name="action" value="advert">
+          {{ advert_form.non_field_errors }}
+          <div class="mb-3">{{ advert_form.text.label_tag }}{{ advert_form.text }}{{ advert_form.text.errors }}</div>
+          <div class="mb-3">{{ advert_form.chat.label_tag }}{{ advert_form.chat }}{{ advert_form.chat.errors }}</div>
+          <button class="btn btn-primary w-100" type="submit">Find deals</button>
+        </form>
+        <p class="small muted mt-3 mb-0">This website cannot read your WhatsApp. It only sees what you paste or upload, and keeps it under your account.</p>
+      </div></div>
+
+      <div class="card shadow-sm"><div class="card-body">
+        <h2 class="h5 text-dark">Your searches</h2>
+        {% for s in searches %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <span>{{ s.name }} <span class="small muted">{{ s.models_wanted }}</span></span>
+            <form method="post" action="{% url 'search_delete' s.pk %}">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" aria-label="Delete search {{ s.name }}">Delete</button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="small muted">No searches yet. Add one so cars can be scored.</p>
+        {% endfor %}
+        <details class="mt-3" {% if search_form.errors %}open{% endif %}>
+          <summary class="btn btn-outline-primary btn-sm">Add a search</summary>
+          <form method="post" class="mt-3">
+            {% csrf_token %}<input type="hidden" name="action" value="search">
+            {{ search_form.non_field_errors }}
+            {% for field in search_form %}
+              <div class="mb-2">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+            {% endfor %}
+            <button class="btn btn-primary w-100" type="submit">Save search</button>
+          </form>
+        </details>
+      </div></div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="btn-group mb-3" role="group" aria-label="Filter deals">
+        <a class="btn btn-sm {% if show == 'all' %}btn-primary{% else %}btn-outline-light{% endif %}" href="?show=all">All</a>
+        <a class="btn btn-sm {% if show == 'matches' %}btn-primary{% else %}btn-outline-light{% endif %}" href="?show=matches">Matches</a>
+        <a class="btn btn-sm {% if show == 'saved' %}btn-primary{% else %}btn-outline-light{% endif %}" href="?show=saved">Saved</a>
+      </div>
+      {% for d in deals %}
+        <div class="card shadow-sm mb-3" id="deal-{{ d.pk }}"><div class="card-body">
+          <div class="d-flex justify-content-between gap-3">
+            <div>
+              <h3 class="h5 mb-1">{{ d.title }}</h3>
+              <div class="h5 text-success mb-1">
+                {% if d.price_display %}{{ d.price_display }}{% if d.price_assumed %} <span class="small muted">(assumed: the advert gave no unit)</span>{% endif %}
+                {% else %}<span class="muted">Price not stated</span>{% endif %}
+              </div>
+            </div>
+            {% if d.score is not None %}
+              <div class="text-end">
+                <span class="badge {% if d.is_match %}bg-success{% else %}bg-secondary{% endif %} fs-6">{{ d.score }}% match</span>
+                <div class="small muted">{{ d.coverage_percent }}% of criteria checked</div>
+                {% if d.search %}<div class="small muted">{{ d.search.name }}</div>{% endif %}
+              </div>
+            {% endif %}
+          </div>
+          <p class="mb-2 small">
+            Location: {{ d.location|default:"not stated" }} ·
+            Condition: {{ d.condition_display|default:"not stated" }}{% if d.condition %} (seller's claim){% endif %} ·
+            Mileage: {{ d.mileage_text|default:"not stated" }} ·
+            Gearbox: {{ d.transmission|default:"not stated" }}
+          </p>
+          {% for claim in d.claims %}<span class="badge bg-light text-dark border me-1">Seller claims: {{ claim }}</span>{% endfor %}
+          {% for warning in d.warnings %}<div class="small text-warning-emphasis">Check: {{ warning }}</div>{% endfor %}
+          {% if d.duplicate_of %}<div class="alert alert-warning py-1 px-2 small mt-2 mb-0">May be the same car as an earlier advert from a different sender ({{ d.duplicate_of.title }}). Not confirmed.</div>{% endif %}
+          {% if d.repost_count %}<div class="small muted">Reposted {{ d.repost_count }} more time{{ d.repost_count|pluralize }}.</div>{% endif %}
+          <details class="mt-2"><summary class="small">Original advert · {{ d.group }}{% if d.sender %} · {{ d.sender }}{% endif %}</summary>
+            <p class="advert small mt-2 mb-0">{{ d.text }}</p>
+          </details>
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <form method="post" action="{% url 'deal_save' d.pk %}">{% csrf_token %}
+              <button class="btn btn-sm {% if d.saved %}btn-success{% else %}btn-outline-success{% endif %}">{% if d.saved %}Saved{% else %}Save{% endif %}</button></form>
+            {% if d.seller_contact %}<span class="btn btn-sm btn-light disabled">{{ d.seller_contact }}</span>{% endif %}
+            <form method="post" action="{% url 'deal_delete' d.pk %}" class="ms-auto">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">Remove</button></form>
+          </div>
+        </div></div>
+      {% empty %}
+        <div class="card"><div class="card-body text-center py-5"><p class="mb-0">No cars here yet. Paste an advert to begin.</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

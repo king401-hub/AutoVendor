@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -39,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'base',
     'payments',
+    'dealfinder',
     
 ]
  
@@ -138,6 +142,12 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # EMAIL_USE_TLS = True
 # DEFAULT_FROM_EMAIL = 'AutoVendor <noreply@autovendor.com>'
 AUTH_USER_MODEL = 'base.CustomUser'
+LOGIN_URL = '/login/'
+
+# Render's disk is wiped on every restart. Set DATABASE_URL to a Postgres database so that accounts,
+# searches and deals are kept; without it the site uses SQLite as before.
+if os.environ.get('DATABASE_URL'):
+    DATABASES['default'] = dj_database_url.config(conn_max_age=600)
 
 # For Django REST Framework
 CSRF_TRUSTED_ORIGINS = [

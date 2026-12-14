@@ -1,0 +1,11 @@
+{
+  "name": "Lamborghini Revuelto",
+  "file": "revuelto.glb",
+  "credit": "\"Lamborghini Revuelto\" by Anatolian Studios, CC BY 4.0, optimised and doors rigged",
+  "yaw": 0,
+  "wheels": ["WHEEL_FL", "WHEEL_FR", "WHEEL_RL", "WHEEL_RR"],
+  "doors": [
+    { "side": "driver", "node": "DOOR_LEFT", "hinge": [0.86, 0.55, 0.98], "axis": [1, 0, 0], "angle": 1.05 },
+    { "side": "passenger", "node": "DOOR_RIGHT", "hinge": [-0.86, 0.55, 0.98], "axis": [1, 0, 0], "angle": 1.05 }
+  ]
+}

@@ -16,35 +16,11 @@
     <!-- Bootstrap -->
     <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
     
-    <style>
-        .register-wrapper {
-            width: 100%;
-            max-width: 400px;
-        }
-        .form-header img {
-            max-width: 80px;
-            display: block;
-            margin: 0 auto 10px;
-        }
-        .form-header h3 {
-            text-align: center;
-            margin-bottom: 20px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .password-toggle {
-            cursor: pointer;
-        }
-        #strengthMessage {
-            font-weight: bold;
-        }
-        @media (max-width: 576px) {
-            body {
-                padding: 20px;
-            }
-        }
-    </style>
+    <link href="{% static 'css/auth-showroom.css' %}" rel="stylesheet">
 </head>
-<body style="background: linear-gradient(to right, #0c3359c8, #1a490890); min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+<body class="auth-showroom">
+
+    <div id="showroom" aria-hidden="true"></div>
 
     <div class="register-wrapper p-4 bg-white shadow rounded w-100">
 
@@ -57,7 +33,7 @@
         <!-- Display Django Messages -->
         {% if messages %}
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -161,5 +137,7 @@
         document.getElementById("strengthMessage").style.color = color;
     }
     </script>
+    <!-- Decoration only: the form above works without it. -->
+    <script type="module" src="{% static 'showroom/login-scene.js' %}"></script>
 </body>
 </html>

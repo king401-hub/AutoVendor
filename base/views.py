@@ -37,6 +37,7 @@ def receipts(request):
 def settings(request):
     user = request.user
     return render(request, 'settings.html', {'user': user})
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages, auth
 from django.contrib.auth import authenticate
@@ -58,6 +59,10 @@ def login(request):
         if user is not None:
             auth.login(request, user)
             messages.success(request, "Login successful!")
+            # Go back to the page that asked for sign-in, but only if it is on this site.
+            target = request.POST.get("next", "")
+            if url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+                return redirect(target)
             return redirect("index")
         else:
             messages.error(request, "Invalid email/username or password.")

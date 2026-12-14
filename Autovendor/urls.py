@@ -7,6 +7,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('base.urls')),   # include your app routes
     path("payments/", include("payments.urls")),
+    path("deals/", include("dealfinder.urls")),
      
 ]
 
