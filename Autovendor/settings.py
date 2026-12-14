@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,11 +23,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-g^%i*^)+cje3a-4*pw@-w=c$1%b-#a#gux8rluk19r@zvg@n%*'
+def _secret_key():
+    """The key from the environment, or a random one made on first start and kept beside the code."""
+    key = os.environ.get('SECRET_KEY')
+    if key:
+        return key
+    path = BASE_DIR / '.secret_key'
+    if not path.exists():
+        temp = BASE_DIR / f'.secret_key.{os.getpid()}'
+        temp.write_text(get_random_secret_key())
+        try:
+            os.link(temp, path)  # fails if another worker got there first; then use that one
+        except FileExistsError:
+            pass
+        finally:
+            temp.unlink()
+    return path.read_text()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+
+# Never write the key in this file: the repository is public.
+SECRET_KEY = _secret_key()
+
+# Off unless asked for. Debug pages show code and settings to any visitor.
+DEBUG = os.environ.get('DJANGO_DEBUG') == '1'
 
 ALLOWED_HOSTS = ["autovendor.onrender.com", "127.0.0.1", "localhost"]
 
@@ -48,6 +67,7 @@ INSTALLED_APPS = [
  
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -125,6 +145,14 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+# Serve CSS, scripts and models with debug off, whether or not the build runs collectstatic.
+WHITENOISE_USE_FINDERS = True
+
+# Uploads are saved in cars/ and profile_pics/ beside the code. Only images in those two folders
+# are served (see urls.py).
+MEDIA_URL = '/'
+MEDIA_ROOT = BASE_DIR
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
